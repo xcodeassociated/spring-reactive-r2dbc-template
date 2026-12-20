@@ -32,7 +32,8 @@
 5. **Testing Guidelines**
 6. **Performance & Back‑pressure**
 7. **Commit & PR Best Practices**
-8. **Additional Resources**
+8. **After Cloning — CI Secrets & First CI Run**
+9. [Additional Resources](#additional-resources)
 ---
 ## Project Overview
 - **Preference**: Prefer Kotlin coroutines over Project Reactor for asynchronous handling. Agents should convert reactive streams to coroutines where feasible, while maintaining back‑pressure support.
@@ -200,6 +201,12 @@ import org.springframework.web.bind.annotation.RequestMapping
 9. **Docs Sync** – before committing or opening a PR, verify `README.md` **and** `AGENTS.md` are up‑to‑date with the change (features, structure, commands, ports, versions, conventions, optional-feature removal steps); update them in the same commit if anything drifted.
 
 ---
+## After Cloning — CI Secrets & First CI Run
+
+- The docker publish workflow requires GitHub repo secrets: `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`. **Ask the human to set them** (`gh secret set …`) after cloning/creating-from-template — never guess or skip.
+- Retarget the image tag in `.github/workflows/build-and-upload.yml` from the template's Docker Hub image to the new repo's own image.
+- After the first push, confirm CI actually passed (`gh run list` / `gh run watch`). On failure, read the workflow logs and fix the cause — missing secrets show up as `Login to Docker Hub: Username and password required`. Never hand off with red CI unexplained.
+
 ## Additional Resources
 - **Kotlin Coding Conventions** – https://kotlinlang.org/docs/coding-conventions.html
 - **Spring Reactive Documentation** – https://docs.spring.io/spring-framework/reference/web/reactive.html

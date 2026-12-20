@@ -171,6 +171,19 @@ docker build -t spring-reactive-r2dbc-template .
 
 The [`Dockerfile`](Dockerfile) runs the fat JAR on `eclipse-temurin:24-jre` with the `docker` profile. On pushes to `main`/`release/*`, CI builds and pushes the image (`linux/amd64` + `linux/arm64`) to Docker Hub automatically.
 
+## After Cloning — CI Secrets (required)
+
+The docker publish pipeline runs on every push to `main`/`release/*` and **fails without repository secrets**. Set them before or right after the first push:
+
+| Secret | Purpose |
+|---|---|
+| `DOCKERHUB_USERNAME` | Docker Hub login for publishing |
+| `DOCKERHUB_TOKEN` | Docker Hub access token (Read & Write scope) |
+
+Set via GitHub → Settings → Secrets and variables → Actions, or `gh secret set <NAME>` from inside the repo. Also **retarget the published image name** in `.github/workflows/build-and-upload.yml` — it pushes the template's own Docker Hub image; a clone must publish to its own image name so it never overwrites the template.
+
+After the first push, verify CI actually passed (`gh run list` / `gh run watch`). If it is red, pull the logs and fix the cause — the classic failure is `Login to Docker Hub → Username and password required` = secrets missing. Agents: ask the human for the secrets; never guess, skip, or leave CI red unattended.
+
 ## Notes
 
 - The main class is still named `SoftenoMvcJpaApp` for historical reasons — it is a reactive/R2DBC app; rename it when you rename the package.
